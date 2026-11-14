@@ -4,7 +4,11 @@ const productos = [
     {nombre: "HAMBURGUESA", precio: 16},
     {nombre: "HAMBURGUESA CON PAPAS", precio: 21},
     {nombre: "PANCETA AHUMADA", precio: 18},
-    {nombre: "HAMBURGUESA", precio: 23},
+    {nombre: "PANCETA AHUMADA CON PAPAS", precio: 23},
 ];
 const contenedor = document.getElementById("lista-productos")
-console.log(contenedor)
+for (const producto of productos){
+    const boton = document.createElement("button");
+    boton.textContent = producto.nombre + " - " + producto.precio + "Bs.";
+    contenedor.appendChild(boton);
+}
