@@ -10,5 +10,6 @@ const contenedor = document.getElementById("lista-productos")
 for (const producto of productos){
     const boton = document.createElement("button");
     boton.textContent = producto.nombre + " - " + producto.precio + "Bs.";
+    boton.addEventListener("click", function(){console.log(producto.nombre)})
     contenedor.appendChild(boton);
 }
