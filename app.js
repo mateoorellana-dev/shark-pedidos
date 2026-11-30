@@ -7,17 +7,26 @@ const productos = [
     {nombre: "PANCETA AHUMADA CON PAPAS", precio: 23},
     {nombre: "CHORIZO RELLENO DE QUESO", precio: 16},
     {nombre: "CHORIZO RELLENO DE QUESO CON PAPAS", precio: 22},
-    {nombre: "LIMONADA", precio: 4},
-    {nombre: "CHICHA MORADA", precio: 5},
-    {nombre: "MINIS", precio: 3},
-    {nombre: "PEQUES", precio: 5},
+    {nombre: "LIMONADA", precio: 4, categoria: "REFRESCOS"},
+    {nombre: "CHICHA MORADA", precio: 5, categoria: "REFRESCOS"},
+    {nombre: "MINIS", precio: 3, categoria: "REFRESCOS"},
+    {nombre: "PEQUES", precio: 5, categoria: "REFRESCOS"},
 ];
+
 const pedido =[
 
 ];
-const contenedor = document.getElementById("botones-productos")
+const contenedor = document.getElementById("botones-productos");
+let ultimaCategoria = "";
 
 for (const producto of productos) {
+    if (producto.categoria && producto.categoria !== ultimaCategoria) {
+        const titulo = document.createElement("h3");
+        titulo.textContent = producto.categoria;
+        contenedor.appendChild(titulo);
+        ultimaCategoria = producto.categoria;
+    }
+
     const boton = document.createElement("button");
     boton.textContent = producto.nombre + " - " + producto.precio + " Bs.";
     boton.addEventListener("click", function () {
