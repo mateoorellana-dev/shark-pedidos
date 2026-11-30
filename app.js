@@ -305,12 +305,24 @@ function exportarVentas() {
         return fila.join(";");
     }).join("\r\n");
 
-    const archivo = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const archivo = new File(["\uFEFF" + csv], "ventas-" + dia + ".csv", { type: "text/csv" });
+
+    // En iPhone y celulares modernos: abre el menú de compartir
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        navigator.share({ files: [archivo], title: "Ventas " + dia }).catch(function () {});
+        return;
+    }
+
+    // En computadora: descarga normal
     const enlace = document.createElement("a");
     enlace.href = URL.createObjectURL(archivo);
-    enlace.download = "ventas-" + dia + ".csv";
+    enlace.download = archivo.name;
+    document.body.appendChild(enlace);
     enlace.click();
-    URL.revokeObjectURL(enlace.href);
+    document.body.removeChild(enlace);
+    setTimeout(function () {
+        URL.revokeObjectURL(enlace.href);
+    }, 1000);
 }
 
 document.getElementById("btn-exportar").addEventListener("click", exportarVentas);
