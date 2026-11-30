@@ -260,6 +260,57 @@ function exportarVentas() {
     enlace.download = "ventas-" + dia + ".csv";
     enlace.click();
     URL.revokeObjectURL(enlace.href);
+}function exportarVentas() {
+    const dia = document.getElementById("fecha-reporte").value;
+    const ventas = leerVentas().filter(function (venta) {
+        return venta.dia === dia;
+    });
+
+    if (ventas.length === 0) {
+        alert("No hay ventas en esta fecha");
+        return;
+    }
+
+    // Sumar cantidad y total por producto
+    const resumen = {};
+    for (const venta of ventas) {
+        for (const item of venta.items) {
+            if (!resumen[item.nombre]) {
+                resumen[item.nombre] = { cantidad: 0, total: 0 };
+            }
+            resumen[item.nombre].cantidad += item.cantidad;
+            resumen[item.nombre].total += item.precio * item.cantidad;
+        }
+    }
+
+    // Ordenar: los más vendidos primero
+    const nombres = Object.keys(resumen).sort(function (a, b) {
+        return resumen[b].cantidad - resumen[a].cantidad;
+    });
+
+    const filas = [["Producto", "Cantidad", "Total (Bs)"]];
+    let totalUnidades = 0;
+    let totalBs = 0;
+
+    for (const nombre of nombres) {
+        filas.push([nombre, resumen[nombre].cantidad, resumen[nombre].total]);
+        totalUnidades += resumen[nombre].cantidad;
+        totalBs += resumen[nombre].total;
+    }
+
+    filas.push([]);
+    filas.push(["TOTAL", totalUnidades, totalBs]);
+
+    const csv = filas.map(function (fila) {
+        return fila.join(";");
+    }).join("\r\n");
+
+    const archivo = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(archivo);
+    enlace.download = "ventas-" + dia + ".csv";
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
 }
 
 document.getElementById("btn-exportar").addEventListener("click", exportarVentas);
