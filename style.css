@@ -207,3 +207,23 @@ input[type="date"] {
     padding-bottom: 4px;
     border-bottom: 2px solid var(--durazno);
 }
+
+#etiqueta-llevar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Bebas Neue", Arial, sans-serif;
+    font-size: 1.5rem;
+    color: var(--vino);
+    background: var(--durazno-claro);
+    border: 2px solid var(--durazno);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+}
+
+#para-llevar {
+    width: 26px;
+    height: 26px;
+    accent-color: var(--vino);
+}

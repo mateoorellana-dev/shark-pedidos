@@ -125,11 +125,12 @@ function registrarVenta() {
         total += item.precio * item.cantidad;
     }
 
-    const venta = {
+       const venta = {
         id: Date.now(),
         dia: fechaDeHoy(),
         items: JSON.parse(JSON.stringify(pedido)),
-        total: total
+        total: total,
+        paraLlevar: document.getElementById("para-llevar").checked
     };
 
     const ventas = leerVentas();
@@ -137,6 +138,7 @@ function registrarVenta() {
     guardarVentas(ventas);
 
     pedido.length = 0;
+    document.getElementById("para-llevar").checked = false;
     mostrarPedido();
     mostrarVentas();
     alert("Venta registrada: Bs. " + total);
@@ -144,6 +146,7 @@ function registrarVenta() {
 
 function vaciarPedido() {
     pedido.length = 0;
+    document.getElementById("para-llevar").checked = false;
     mostrarPedido();
 }
 
@@ -162,8 +165,12 @@ function mostrarVentas() {
         totalDia += venta.total;
     }
     document.getElementById("total-dia").textContent = totalDia;
-    document.getElementById("cantidad-pedidos").textContent = ventas.length;
+        document.getElementById("cantidad-pedidos").textContent = ventas.length;
 
+    const cantidadLlevar = ventas.filter(function (venta) {
+        return venta.paraLlevar;
+    }).length;
+    document.getElementById("cantidad-llevar").textContent = cantidadLlevar;
     // Unidades vendidas por producto
     const conteo = {};
     for (const venta of ventas) {
@@ -193,7 +200,8 @@ function mostrarVentas() {
 
         const li = document.createElement("li");
         const texto = document.createElement("span");
-        texto.textContent = "#" + (indice + 1) + " - " + hora + " - Bs." + venta.total + " (" + detalle + ")";
+                const llevar = venta.paraLlevar ? "PARA LLEVAR - " : "";
+        texto.textContent = "#" + (indice + 1) + " - " + hora + " - " + llevar + "Bs." + venta.total + " (" + detalle + ")";
 
         const botonAnular = document.createElement("button");
         botonAnular.textContent = "Anular";
