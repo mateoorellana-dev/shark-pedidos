@@ -206,3 +206,45 @@ function anularVenta(id) {
 document.getElementById("fecha-reporte").value = fechaDeHoy();
 document.getElementById("fecha-reporte").addEventListener("change", mostrarVentas);
 mostrarVentas();
+
+function exportarVentas() {
+    const dia = document.getElementById("fecha-reporte").value;
+    const ventas = leerVentas().filter(function (venta) {
+        return venta.dia === dia;
+    });
+
+    if (ventas.length === 0) {
+        alert("No hay ventas en esta fecha");
+        return;
+    }
+
+    const filas = [["Día", "Venta", "Hora", "Producto", "Cantidad", "Precio", "Subtotal"]];
+    let totalDia = 0;
+
+    ventas.forEach(function (venta, indice) {
+        const hora = new Date(venta.id).toLocaleTimeString("es-BO", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+        for (const item of venta.items) {
+            filas.push([dia, indice + 1, hora, item.nombre, item.cantidad, item.precio, item.precio * item.cantidad]);
+        }
+        totalDia += venta.total;
+    });
+
+    filas.push([]);
+    filas.push(["", "", "", "", "", "TOTAL", totalDia]);
+
+    const csv = filas.map(function (fila) {
+        return fila.join(";");
+    }).join("\r\n");
+
+    const archivo = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(archivo);
+    enlace.download = "ventas-" + dia + ".csv";
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+}
+
+document.getElementById("btn-exportar").addEventListener("click", exportarVentas);
