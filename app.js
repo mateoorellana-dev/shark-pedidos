@@ -123,6 +123,7 @@ function registrarVenta() {
 
     pedido.length = 0;
     mostrarPedido();
+    mostrarVentas();
     alert("Venta registrada: Bs. " + total);
 }
 
@@ -133,3 +134,75 @@ function vaciarPedido() {
 
 document.getElementById("btn-cobrar").addEventListener("click", registrarVenta);
 document.getElementById("btn-limpiar").addEventListener("click", vaciarPedido);
+
+function mostrarVentas() {
+    const dia = document.getElementById("fecha-reporte").value;
+    const ventas = leerVentas().filter(function (venta) {
+        return venta.dia === dia;
+    });
+
+    // Total y cantidad de pedidos
+    let totalDia = 0;
+    for (const venta of ventas) {
+        totalDia += venta.total;
+    }
+    document.getElementById("total-dia").textContent = totalDia;
+    document.getElementById("cantidad-pedidos").textContent = ventas.length;
+
+    // Unidades vendidas por producto
+    const conteo = {};
+    for (const venta of ventas) {
+        for (const item of venta.items) {
+            conteo[item.nombre] = (conteo[item.nombre] || 0) + item.cantidad;
+        }
+    }
+    const listaVendidos = document.getElementById("lista-vendidos");
+    listaVendidos.innerHTML = "";
+    for (const nombre in conteo) {
+        const li = document.createElement("li");
+        li.textContent = nombre + ": " + conteo[nombre];
+        listaVendidos.appendChild(li);
+    }
+
+    // Detalle de cada venta
+    const listaVentas = document.getElementById("lista-ventas");
+    listaVentas.innerHTML = "";
+    ventas.forEach(function (venta, indice) {
+        const hora = new Date(venta.id).toLocaleTimeString("es-BO", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+        const detalle = venta.items.map(function (item) {
+            return item.nombre + " x" + item.cantidad;
+        }).join(", ");
+
+        const li = document.createElement("li");
+        const texto = document.createElement("span");
+        texto.textContent = "#" + (indice + 1) + " - " + hora + " - Bs." + venta.total + " (" + detalle + ")";
+
+        const botonAnular = document.createElement("button");
+        botonAnular.textContent = "Anular";
+        botonAnular.addEventListener("click", function () {
+            anularVenta(venta.id);
+        });
+
+        li.appendChild(texto);
+        li.appendChild(botonAnular);
+        listaVentas.appendChild(li);
+    });
+}
+
+function anularVenta(id) {
+    if (!confirm("¿Anular esta venta?")) {
+        return;
+    }
+    const ventas = leerVentas().filter(function (venta) {
+        return venta.id !== id;
+    });
+    guardarVentas(ventas);
+    mostrarVentas();
+}
+
+document.getElementById("fecha-reporte").value = fechaDeHoy();
+document.getElementById("fecha-reporte").addEventListener("change", mostrarVentas);
+mostrarVentas();
