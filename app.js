@@ -79,3 +79,57 @@ function cambiarCantidad(nombre, cambio) {
 
     mostrarPedido();
 }
+
+const CLAVE_VENTAS = "sharks-crew-ventas";
+
+function leerVentas() {
+    const guardado = localStorage.getItem(CLAVE_VENTAS);
+    return guardado ? JSON.parse(guardado) : [];
+}
+
+function guardarVentas(ventas) {
+    localStorage.setItem(CLAVE_VENTAS, JSON.stringify(ventas));
+}
+
+function fechaDeHoy() {
+    const ahora = new Date();
+    const anio = ahora.getFullYear();
+    const mes = String(ahora.getMonth() + 1).padStart(2, "0");
+    const dia = String(ahora.getDate()).padStart(2, "0");
+    return anio + "-" + mes + "-" + dia;
+}
+
+function registrarVenta() {
+    if (pedido.length === 0) {
+        alert("El pedido está vacío");
+        return;
+    }
+
+    let total = 0;
+    for (const item of pedido) {
+        total += item.precio * item.cantidad;
+    }
+
+    const venta = {
+        id: Date.now(),
+        dia: fechaDeHoy(),
+        items: JSON.parse(JSON.stringify(pedido)),
+        total: total
+    };
+
+    const ventas = leerVentas();
+    ventas.push(venta);
+    guardarVentas(ventas);
+
+    pedido.length = 0;
+    mostrarPedido();
+    alert("Venta registrada: Bs. " + total);
+}
+
+function vaciarPedido() {
+    pedido.length = 0;
+    mostrarPedido();
+}
+
+document.getElementById("btn-cobrar").addEventListener("click", registrarVenta);
+document.getElementById("btn-limpiar").addEventListener("click", vaciarPedido);
