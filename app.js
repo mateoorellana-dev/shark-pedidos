@@ -5,6 +5,12 @@ const productos = [
     {nombre: "HAMBURGUESA CON PAPAS", precio: 21},
     {nombre: "PANCETA AHUMADA", precio: 18},
     {nombre: "PANCETA AHUMADA CON PAPAS", precio: 23},
+    {nombre: "CHORIZO RELLENO DE QUESO", precio: 16},
+    {nombre: "CHORIZO RELLENO DE QUESO CON PAPAS", precio: 22},
+    {nombre: "LIMONADA", precio: 4},
+    {nombre: "CHICHA MORADA", precio: 5},
+    {nombre: "MINIS", precio: 3},
+    {nombre: "PEQUES", precio: 5},
 ];
 const pedido =[
 
