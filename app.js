@@ -290,8 +290,27 @@ function exportarVentas() {
         totalBs += resumen[nombre].total;
     }
 
+        // Pedidos para llevar
+    let pedidosLlevar = 0;
+    for (const venta of ventas) {
+        if (venta.paraLlevar) {
+            pedidosLlevar++;
+        }
+    }
+
+    // Platos con papas (todo producto cuyo nombre diga "CON PAPAS")
+    let platosConPapas = 0;
+    for (const nombre of nombres) {
+        if (nombre.indexOf("CON PAPAS") !== -1) {
+            platosConPapas += resumen[nombre].cantidad;
+        }
+    }
+
     filas.push([]);
     filas.push(["TOTAL", totalUnidades, totalBs]);
+    filas.push([]);
+    filas.push(["Pedidos para llevar", pedidosLlevar]);
+    filas.push(["Platos con papas", platosConPapas]);
 
     const csv = filas.map(function (fila) {
         return fila.join(";");
