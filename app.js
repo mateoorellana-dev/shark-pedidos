@@ -1,12 +1,14 @@
 const productos = [
     {nombre: "CHORIPAN", precio: 13},
     {nombre: "CHORIPAN CON PAPAS", precio: 18},
+    {nombre: "CHORIZO RELLENO DE QUESO", precio: 15},
+    {nombre: "CHORIZO RELLENO DE QUESO CON PAPAS", precio: 20},
     {nombre: "HAMBURGUESA", precio: 16},
     {nombre: "HAMBURGUESA CON PAPAS", precio: 21},
+    {nombre: "HAMBURGUESA DOBLE", precio: 23},
+    {nombre: "HAMBURGUESA DOBLE CON PAPAS", precio: 28},
     {nombre: "PANCETA AHUMADA", precio: 18},
     {nombre: "PANCETA AHUMADA CON PAPAS", precio: 23},
-    {nombre: "CHORIZO RELLENO DE QUESO", precio: 16},
-    {nombre: "CHORIZO RELLENO DE QUESO CON PAPAS", precio: 22},
     {nombre: "LIMONADA", precio: 4, categoria: "REFRESCOS"},
     {nombre: "CHICHA MORADA", precio: 5, categoria: "REFRESCOS"},
     {nombre: "MINIS", precio: 3, categoria: "REFRESCOS"},
@@ -120,12 +122,15 @@ function registrarVenta() {
         return;
     }
 
+    // La primera vez pide el número; queda guardado en este celular
+    const numero = obtenerNumero(false);
+
     let total = 0;
     for (const item of pedido) {
         total += item.precio * item.cantidad;
     }
 
-       const venta = {
+    const venta = {
         id: Date.now(),
         dia: fechaDeHoy(),
         items: JSON.parse(JSON.stringify(pedido)),
@@ -137,19 +142,26 @@ function registrarVenta() {
     ventas.push(venta);
     guardarVentas(ventas);
 
+    const numeroPedido = ventas.filter(function (v) {
+        return v.dia === venta.dia;
+    }).length;
+
     pedido.length = 0;
     document.getElementById("para-llevar").checked = false;
     mostrarPedido();
     mostrarVentas();
-    alert("Venta registrada: Bs. " + total);
-}
 
+    if (numero) {
+        enviarWhatsApp(venta, numeroPedido, numero);
+    } else {
+        alert("Venta registrada: Bs. " + total);
+    }
+}
 function vaciarPedido() {
     pedido.length = 0;
     document.getElementById("para-llevar").checked = false;
     mostrarPedido();
 }
-
 document.getElementById("btn-cobrar").addEventListener("click", registrarVenta);
 document.getElementById("btn-limpiar").addEventListener("click", vaciarPedido);
 
@@ -209,7 +221,17 @@ function mostrarVentas() {
             anularVenta(venta.id);
         });
 
+                const botonEnviar = document.createElement("button");
+        botonEnviar.textContent = "Reenviar";
+        botonEnviar.addEventListener("click", function () {
+            const numero = obtenerNumero(false);
+            if (numero) {
+                enviarWhatsApp(venta, indice + 1, numero);
+            }
+        });
+
         li.appendChild(texto);
+        li.appendChild(botonEnviar);
         li.appendChild(botonAnular);
         listaVentas.appendChild(li);
     });
@@ -231,44 +253,6 @@ document.getElementById("fecha-reporte").addEventListener("change", mostrarVenta
 mostrarVentas();
 
 function exportarVentas() {
-    const dia = document.getElementById("fecha-reporte").value;
-    const ventas = leerVentas().filter(function (venta) {
-        return venta.dia === dia;
-    });
-
-    if (ventas.length === 0) {
-        alert("No hay ventas en esta fecha");
-        return;
-    }
-
-    const filas = [["Día", "Venta", "Hora", "Producto", "Cantidad", "Precio", "Subtotal"]];
-    let totalDia = 0;
-
-    ventas.forEach(function (venta, indice) {
-        const hora = new Date(venta.id).toLocaleTimeString("es-BO", {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-        for (const item of venta.items) {
-            filas.push([dia, indice + 1, hora, item.nombre, item.cantidad, item.precio, item.precio * item.cantidad]);
-        }
-        totalDia += venta.total;
-    });
-
-    filas.push([]);
-    filas.push(["", "", "", "", "", "TOTAL", totalDia]);
-
-    const csv = filas.map(function (fila) {
-        return fila.join(";");
-    }).join("\r\n");
-
-    const archivo = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const enlace = document.createElement("a");
-    enlace.href = URL.createObjectURL(archivo);
-    enlace.download = "ventas-" + dia + ".csv";
-    enlace.click();
-    URL.revokeObjectURL(enlace.href);
-}function exportarVentas() {
     const dia = document.getElementById("fecha-reporte").value;
     const ventas = leerVentas().filter(function (venta) {
         return venta.dia === dia;
@@ -334,3 +318,43 @@ function exportarVentas() {
 }
 
 document.getElementById("btn-exportar").addEventListener("click", exportarVentas);
+
+const CLAVE_NUMERO = "sharks-crew-numero";
+
+function obtenerNumero(cambiar) {
+    let numero = localStorage.getItem(CLAVE_NUMERO);
+    if (!numero || cambiar) {
+        const escrito = prompt(
+            "Número de WhatsApp que recibe los pedidos (con código de país, ej: 59171234567):",
+            numero || "591"
+        );
+        if (!escrito) {
+            return numero;
+        }
+        numero = escrito.replace(/\D/g, "");
+        localStorage.setItem(CLAVE_NUMERO, numero);
+    }
+    return numero;
+}
+
+function armarMensaje(venta, numeroPedido) {
+    let texto = "*PEDIDO #" + numeroPedido + "*";
+    if (venta.paraLlevar) {
+        texto += " - PARA LLEVAR";
+    }
+    texto += "\n";
+    for (const item of venta.items) {
+        texto += item.cantidad + " x " + item.nombre + "\n";
+    }
+    texto += "Total: Bs. " + venta.total;
+    return texto;
+}
+
+function enviarWhatsApp(venta, numeroPedido, numero) {
+    const texto = armarMensaje(venta, numeroPedido);
+    window.location.href = "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
+}
+
+document.getElementById("btn-numero").addEventListener("click", function () {
+    obtenerNumero(true);
+});

@@ -4,7 +4,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="style.css">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Registro de Pedidoss</title>
+        <title>Registro de Pedidos</title>
     </head>
     <body>
 
@@ -28,21 +28,20 @@
         </div>
 
         <div id="ventas-dia">
-            <h2>Ventas del día</h2>
-            <label>Fecha: <input type="date" id="fecha-reporte"></label>
-
-            <p>Total vendido: <span id="total-dia">0</span> Bs.</p>
-            <p>Pedidos: <span id="cantidad-pedidos">0</span></p>
-
-            <p>Pedidos: <span id="cantidad-pedidos">0</span></p>
-            <p>Para llevar: <span id="cantidad-llevar">0</span></p>
-            <button id="btn-exportar">Descargar ventas (Excel)</button>
-            
             <h3>Productos vendidos</h3>
             <ul id="lista-vendidos"></ul>
 
             <h3>Detalle de ventas</h3>
             <ul id="lista-ventas"></ul>
+            <hr id="linea-sep">
+            <h2>Ventas del día</h2>
+            <label>Fecha: <input type="date" id="fecha-reporte"></label>
+
+            <p>Total vendido: <span id="total-dia">0</span> Bs.</p>
+            <p>Pedidos: <span id="cantidad-pedidos">0</span></p>
+            <p>Para llevar: <span id="cantidad-llevar">0</span></p>
+            <button id="btn-exportar">Descargar ventas (Excel)</button>
+            <button id="btn-numero">Cambiar número de WhatsApp</button>
         </div>
 
         <script src="app.js"></script>

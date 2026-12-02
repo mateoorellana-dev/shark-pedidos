@@ -227,3 +227,17 @@ input[type="date"] {
     height: 26px;
     accent-color: var(--vino);
 }
+#linea-sep{
+  border: none;
+  border-top: 3px solid var(--durazno);  /* grosor, tipo y color */
+  width: 100%;                  /* largo de la línea */
+  margin: 30px auto;           /* espacio arriba/abajo y centrada */
+}
+
+#btn-numero {
+    width: 100%;
+    margin: 0 0 12px;
+    background: var(--durazno-claro);
+    border: 2px solid var(--durazno);
+    font-size: 1rem;
+}
