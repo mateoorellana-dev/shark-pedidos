@@ -1,18 +1,22 @@
 const productos = [
-    {nombre: "CHORIPAN", precio: 13},
-    {nombre: "CHORIPAN CON PAPAS", precio: 18},
-    {nombre: "CHORIZO RELLENO DE QUESO", precio: 15},
-    {nombre: "CHORIZO RELLENO DE QUESO CON PAPAS", precio: 20},
-    {nombre: "HAMBURGUESA", precio: 16},
-    {nombre: "HAMBURGUESA CON PAPAS", precio: 21},
-    {nombre: "HAMBURGUESA DOBLE", precio: 23},
-    {nombre: "HAMBURGUESA DOBLE CON PAPAS", precio: 28},
-    {nombre: "PANCETA AHUMADA", precio: 18},
-    {nombre: "PANCETA AHUMADA CON PAPAS", precio: 23},
+    {nombre: "CHORIPAN", precio: 13, categoria: "CHORIPANES"},
+    {nombre: "CHORIPAN CON PAPAS", precio: 18, categoria: "CHORIPANES"},
+    {nombre: "CHORIZO RELLENO DE QUESO", precio: 15, categoria: "CHORIPANES"},
+    {nombre: "CHORIZO RELLENO DE QUESO CON PAPAS", precio: 20, categoria: "CHORIPANES"},
+    {nombre: "HAMBURGUESA", precio: 17, categoria: "HAMBURGUESAS"},
+    {nombre: "HAMBURGUESA CON PAPAS", precio: 22, categoria: "HAMBURGUESAS"},
+    {nombre: "HAMBURGUESA DOBLE", precio: 23, categoria: "HAMBURGUESAS"},
+    {nombre: "HAMBURGUESA DOBLE CON PAPAS", precio: 28, categoria: "HAMBURGUESAS"},
+    {nombre: "PANCETA AHUMADA", precio: 18, categoria: "PANCETA"},
+    {nombre: "PANCETA AHUMADA CON PAPAS", precio: 23, categoria: "PANCETA"},
+    {nombre: "PANCEBURGER", precio: 29, categoria: "ESPECIALES"},
+    {nombre: "CHORIBURGER", precio: 27, categoria: "ESPECIALES"},
     {nombre: "LIMONADA", precio: 4, categoria: "REFRESCOS"},
     {nombre: "CHICHA MORADA", precio: 5, categoria: "REFRESCOS"},
     {nombre: "MINIS", precio: 3, categoria: "REFRESCOS"},
     {nombre: "PEQUES", precio: 5, categoria: "REFRESCOS"},
+    {nombre: "CHORIZO", precio: 7, categoria: "EXTRAS"},
+    {nombre: "PAPA", precio: 10, categoria: "EXTRAS"},
 ];
 
 const pedido =[
@@ -290,27 +294,25 @@ function exportarVentas() {
         totalBs += resumen[nombre].total;
     }
 
-        // Pedidos para llevar
-    let pedidosLlevar = 0;
-    for (const venta of ventas) {
-        if (venta.paraLlevar) {
-            pedidosLlevar++;
-        }
-    }
-
-    // Platos con papas (todo producto cuyo nombre diga "CON PAPAS")
+        // Platos con papas (todo producto cuyo nombre diga "CON PAPAS")
     let platosConPapas = 0;
-    for (const nombre of nombres) {
-        if (nombre.indexOf("CON PAPAS") !== -1) {
-            platosConPapas += resumen[nombre].cantidad;
+    let platosConPapasLlevar = 0;
+    for (const venta of ventas) {
+        for (const item of venta.items) {
+            if (item.nombre.indexOf("CON PAPAS") !== -1) {
+                platosConPapas += item.cantidad;
+                if (venta.paraLlevar) {
+                    platosConPapasLlevar += item.cantidad;
+                }
+            }
         }
     }
 
     filas.push([]);
     filas.push(["TOTAL", totalUnidades, totalBs]);
     filas.push([]);
-    filas.push(["Pedidos para llevar", pedidosLlevar]);
     filas.push(["Platos con papas", platosConPapas]);
+    filas.push(["Platos con papas para llevar", platosConPapasLlevar]);
 
     const csv = filas.map(function (fila) {
         return fila.join(";");
